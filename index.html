@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+
+<html lang="id">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Generator Soal Hafalan Al-Qur'an</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+
+.quran-text { font-family: 'Amiri', serif; direction: rtl; font-size: 1.8rem; line-height: 3.5rem; }
+
+.card { border-radius: 1rem; transition: all 0.3s ease; }
+
+.btn-primary { background-color: #065f46; color: white; transition: background 0.2s; }
+
+.btn-primary:hover { background-color: #064e3b; }
+
+
+.fade-in { animation: fadeIn 0.4s ease-out forwards; }
+
+@keyframes fadeIn {
+
+from { opacity: 0; transform: translateY(10px); }
+
+to { opacity: 1; transform: translateY(0); }
+
+}
+
+
+
+
+/* Notifikasi Salin */
+
+#toast {
+
+visibility: hidden;
+
+min-width: 250px;
+
+background-color: #333;
+
+color: #fff;
+
+text-align: center;
+
+border-radius: 8px;
+
+padding: 16px;
+
+position: fixed;
+
+z-index: 1000;
+
+left: 50%;
+
+bottom: 30px;
+
+transform: translateX(-50%);
+
+}
+
+#toast.show { visibility: visible; animation: fadeInOut 2s; }
+
+@keyframes fadeInOut {
+
+0% { bottom: 0; opacity: 0; }
+
+20% { bottom: 30px; opacity: 1; }
+
+80% { bottom: 30px; opacity: 1; }
+
+100% { bottom: 0; opacity: 0; }
+
+}
+
+
+
+
+@media print {
+
+.no-print { display: none !important; }
+
+}
+
+</style>
+
+</head>
+
+<body class="p-4 md:p-8">
+
+<div id="toast">Teks berhasil disalin!</div>
+
+
+
+
+<div class="max-w-4xl mx-auto">
+
+<header class="text-center mb-10 no-print">
+
+<h1 class="text-3xl font-bold text-emerald-900 mb-2"> Soal Tahfidz
+
+</h1>
+
+<p class="text-slate-600">Tes Hafalanmu! atau buat soalmu dengan sekali klik!</p>
+
+</header>
+
+
+
+
+<div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-8 no-print">
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+<div>
+
+<label class="block text-sm font-semibold text-slate-700 mb-2">Rentang Halaman</label>
+
+<div class="flex items-center gap-2">
+
+<input type="number" id="startPage" value="1" min="1" max="604" class="w-full p-2 border border-slate-300 rounded-lg outline-none">
+
+<span class="text-slate-400 text-sm">s/d</span>
+
+<input type="number" id="endPage" value="10" min="1" max="604" class="w-full p-2 border border-slate-300 rounded-lg outline-none">
+
+</div>
+
+</div>
+
+<div>
+
+<label class="block text-sm font-semibold text-slate-700 mb-2">Jumlah Soal</label>
+
+<input type="number" id="questionCount" value="5" min="1" max="20" class="w-full p-2 border border-slate-300 rounded-lg outline-none">
+
+</div>
+
+<div>
+
+<label class="block text-sm font-semibold text-slate-700 mb-2">Mode Tampilan</label>
+
+<select id="viewMode" class="w-full p-2 border border-slate-300 rounded-lg outline-none">
+
+<option value="interactive">Interaktif (Klik Tombol)</option>
+
+<option value="static">Statis (Langsung Muncul)</option>
+
+</select>
+
+</div>
+
+</div>
+
+<div class="mt-6 flex flex-wrap gap-3">
+
+<button onclick="generateQuestions()" class="btn-primary flex-1 py-3 px-6 rounded-xl font-semibold shadow-lg">
+
+Generate Soal Baru
+
+</button>
+
+<button onclick="copyAllQuestions()" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 flex-1 py-3 px-6 rounded-xl font-semibold transition-colors">
+
+Salin Semua Soal
+
+</button>
+
+</div>
+
+</div>
+
+
+
+
+<div id="loading" class="hidden text-center py-10">
+
+<div class="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-700 mx-auto"></div>
+
+<p class="mt-4 text-slate-500">. ucapkanlah ta'awudz..</p>
+
+</div>
+
+
+
+
+<div id="questionsContainer" class="space-y-6">
+
+<div class="text-center py-20 text-slate-400 no-print">
+
+<p>Minta tolong-lah kepada Allah agar dimudahkan & jika bisa menjawab, jangan berbangga diri. itu adalah kemudahan dari Allah kalau bukan karena RahmatNya kita tidak akan bisa menghafal satu ayatpun.</p>
+
+</div>
+
+</div>
+
+
+
+
+<footer class="mt-12 pt-6 border-t border-slate-200 text-center text-slate-400 text-sm no-print">
+
+<p>&copy; 2026 Generator Soal Tahfidz | Menggunakan Rasm Utsmani API</p>
+
+</footer>
+
+</div>
+
+
+
+
+<script>
+
+let currentQuestions = [];
+
+
+
+
+async function generateQuestions() {
+
+const startPage = parseInt(document.getElementById('startPage').value);
+
+const endPage = parseInt(document.getElementById('endPage').value);
+
+const count = parseInt(document.getElementById('questionCount').value);
+
+const mode = document.getElementById('viewMode').value;
+
+const container = document.getElementById('questionsContainer');
+
+const loading = document.getElementById('loading');
+
+
+
+
+if (startPage > endPage) {
+
+alert("Halaman awal tidak boleh melebihi halaman akhir.");
+
+return;
+
+}
+
+
+
+
+container.innerHTML = '';
+
+loading.classList.remove('hidden');
+
+currentQuestions = [];
+
+
+
+
+try {
+
+const chosenPages = Array.from({length: count}, () => Math.floor(Math.random() * (endPage - startPage + 1)) + startPage);
+
+
+
+
+for (let i = 0; i < chosenPages.length; i++) {
+
+const page = chosenPages[i];
+
+const response = await fetch(`https://api.alquran.cloud/v1/page/${page}/quran-uthmani`);
+
+const data = await response.json();
+
+
+if (data.status === "OK") {
+
+const ayahs = data.data.ayahs;
+
+const randomAyahIdx = Math.floor(Math.random() * ayahs.length);
+
+const selectedAyah = ayahs[randomAyahIdx];
+
+
+const words = selectedAyah.text.split(' ');
+
+const cutPoint = Math.min(5, Math.max(3, Math.floor(words.length / 3)));
+
+const promptText = words.slice(0, cutPoint).join(' ');
+
+const remainingText = words.slice(cutPoint).join(' ');
+
+
+
+
+// Logika 4 ayat setelahnya
+
+let nextFourArray = [];
+
+let needed = 4;
+
+for (let j = 1; j <= needed; j++) {
+
+if (randomAyahIdx + j < ayahs.length) nextFourArray.push(ayahs[randomAyahIdx + j]);
+
+}
+
+needed -= nextFourArray.length;
+
+if (needed > 0 && page < 604) {
+
+const nextPageRes = await fetch(`https://api.alquran.cloud/v1/page/${page + 1}/quran-uthmani`);
+
+const nextPageData = await nextPageRes.json();
+
+if (nextPageData.status === "OK") {
+
+const nextAyahs = nextPageData.data.ayahs;
+
+for (let j = 0; j < needed; j++) {
+
+if (j < nextAyahs.length) nextFourArray.push(nextAyahs[j]);
+
+}
+
+}
+
+}
+
+
+
+
+const nextFourText = nextFourArray.map(a => a.text + ` ﴿${a.numberInSurah}﴾`).join(' ');
+
+
+
+
+currentQuestions.push({
+
+id: Date.now() + i,
+
+number: i + 1,
+
+prompt: promptText,
+
+answer: remainingText,
+
+nextFour: nextFourText,
+
+surah: selectedAyah.surah.englishName,
+
+ayahNum: selectedAyah.numberInSurah,
+
+page: page
+
+});
+
+}
+
+}
+
+renderQuestions(currentQuestions, mode);
+
+} catch (error) {
+
+container.innerHTML = `<p class="text-red-500 text-center">Terjadi kesalahan koneksi.</p>`;
+
+} finally {
+
+loading.classList.add('hidden');
+
+}
+
+}
+
+
+
+
+function copyToClipboard(id) {
+
+const q = currentQuestions.find(item => item.id == id);
+
+if (!q) return;
+
+
+
+
+const textToCopy = formatQuestionForCopy(q);
+
+performCopy(textToCopy);
+
+}
+
+
+
+
+function copyAllQuestions() {
+
+if (currentQuestions.length === 0) {
+
+alert("Belum ada soal yang di-generate!");
+
+return;
+
+}
+
+
+
+
+let fullText = "DAFTAR SOAL TAHFIDZ\n====================\n\n";
+
+currentQuestions.forEach(q => {
+
+fullText += formatQuestionForCopy(q) + "\n\n--------------------\n\n";
+
+});
+
+
+
+
+performCopy(fullText);
+
+}
+
+
+
+
+function formatQuestionForCopy(q) {
+
+return `Soal No ${q.number}:\n${q.prompt} ...\n\nLanjutan:\n${q.answer}\n\n4 Ayat Berikutnya:\n${q.nextFour}\n\n(QS. ${q.surah}: ${q.ayahNum} | Hal: ${q.page})`;
+
+}
+
+
+
+
+function performCopy(text) {
+
+const textArea = document.createElement("textarea");
+
+textArea.value = text;
+
+document.body.appendChild(textArea);
+
+textArea.select();
+
+try {
+
+document.execCommand('copy');
+
+showToast();
+
+} catch (err) {
+
+console.error('Gagal menyalin', err);
+
+}
+
+document.body.removeChild(textArea);
+
+}
+
+
+
+
+function showToast() {
+
+const x = document.getElementById("toast");
+
+x.className = "show";
+
+setTimeout(() => { x.className = x.className.replace("show", ""); }, 2000);
+
+}
+
+
+
+
+function toggle(id, section) {
+
+const el = document.getElementById(`${section}-${id}`);
+
+el.classList.toggle('hidden');
+
+if (!el.classList.contains('hidden')) el.classList.add('fade-in');
+
+}
+
+
+
+
+function renderQuestions(questions, mode) {
+
+const container = document.getElementById('questionsContainer');
+
+container.innerHTML = '';
+
+
+questions.forEach(q => {
+
+const hidden = mode === 'interactive' ? 'hidden' : '';
+
+const card = document.createElement('div');
+
+card.className = "bg-white p-6 md:p-8 card shadow-sm border border-slate-200 mb-6";
+
+
+card.innerHTML = `
+
+<div class="flex justify-between items-center mb-6">
+
+<span class="bg-slate-800 text-white px-3 py-1 rounded text-xs font-bold uppercase tracking-widest">Soal ${q.number}</span>
+
+<button onclick="copyToClipboard('${q.id}')" class="no-print text-slate-400 hover:text-emerald-600 flex items-center gap-1 text-xs font-semibold">
+
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+
+Salin Soal Ini
+
+</button>
+
+</div>
+
+
+<div class="quran-text text-emerald-900 leading-relaxed mb-4" dir="rtl">
+
+${q.prompt} ...
+
+</div>
+
+
+
+
+<div class="flex flex-wrap gap-2 mt-6 no-print ${mode === 'static' ? 'hidden' : ''}">
+
+<button onclick="toggle('${q.id}', 'ans')" class="bg-emerald-50 text-emerald-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-emerald-100 transition-colors">
+
+Lihat Sisa Ayat
+
+</button>
+
+<button onclick="toggle('${q.id}', 'next')" class="bg-blue-50 text-blue-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-100 transition-colors">
+
+Lihat 4 Ayat Lanjutan
+
+</button>
+
+</div>
+
+
+
+
+<div id="ans-${q.id}" class="${hidden} mt-6 pt-6 border-t border-dashed border-slate-200">
+
+<p class="text-xs font-bold uppercase text-emerald-600 mb-2">Sisa Ayat:</p>
+
+<p class="quran-text text-slate-800 mb-4">${q.answer}</p>
+
+</div>
+
+
+<div id="next-${q.id}" class="${hidden} mt-4 pt-4 border-t border-dashed border-blue-200">
+
+<p class="text-xs font-bold uppercase text-blue-600 mb-2">4 Ayat Berikutnya:</p>
+
+<p class="quran-text text-slate-800 leading-relaxed" dir="rtl">${q.nextFour}</p>
+
+<p class="text-[10px] text-slate-400 mt-2 text-right">QS. ${q.surah} : ${q.ayahNum} (Hal: ${q.page})</p>
+
+</div>
+
+`;
+
+container.appendChild(card);
+
+});
+
+}
+
+</script>
+
+</body>
+
+</html>

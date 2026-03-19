@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Premium Islamic Color Palette - Deep Emerald & Gold */
+    --background: 45 30% 98%;
+    --foreground: 150 25% 10%;
+
+    --card: 45 25% 96%;
+    --card-foreground: 150 25% 10%;
+
+    --popover: 45 25% 96%;
+    --popover-foreground: 150 25% 10%;
+
+    --primary: 158 40% 25%;
+    --primary-foreground: 45 30% 98%;
+
+    --secondary: 45 35% 90%;
+    --secondary-foreground: 150 25% 15%;
+
+    --muted: 45 20% 92%;
+    --muted-foreground: 150 15% 40%;
+
+    --accent: 43 74% 49%;
+    --accent-foreground: 150 25% 10%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 150 15% 85%;
+    --input: 150 15% 85%;
+    --ring: 158 40% 25%;
+
+    --radius: 0.75rem;
+
+    /* Custom Islamic Design Tokens */
+    --gold: 43 74% 49%;
+    --emerald: 158 40% 25%;
+    --cream: 45 30% 98%;
+    --dark-emerald: 158 50% 15%;
+  }
+
+  .dark {
+    --background: 158 30% 8%;
+    --foreground: 45 25% 95%;
+
+    --card: 158 25% 12%;
+    --card-foreground: 45 25% 95%;
+
+    --popover: 158 25% 12%;
+    --popover-foreground: 45 25% 95%;
+
+    --primary: 43 74% 55%;
+    --primary-foreground: 158 30% 8%;
+
+    --secondary: 158 20% 18%;
+    --secondary-foreground: 45 25% 90%;
+
+    --muted: 158 15% 20%;
+    --muted-foreground: 45 15% 60%;
+
+    --accent: 43 74% 55%;
+    --accent-foreground: 158 30% 8%;
+
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 158 15% 25%;
+    --input: 158 15% 25%;
+    --ring: 43 74% 55%;
+
+    --gold: 43 74% 55%;
+    --emerald: 158 40% 45%;
+    --cream: 45 25% 95%;
+    --dark-emerald: 158 30% 8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* Islamic Geometric Pattern Background */
+.islamic-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a227' fill-opacity='0.08'%3E%3Cpath d='M30 0L60 30L30 60L0 30L30 0zm0 10L10 30l20 20 20-20-20-20z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Premium Card Hover Effect */
+.card-premium {
+  @apply transition-all duration-300 ease-out;
+}
+
+.card-premium:hover {
+  @apply shadow-xl -translate-y-1;
+}
+
+/* Gold Accent Border */
+.border-gold {
+  border-color: hsl(var(--gold));
+}
+
+/* Text Gold */
+.text-gold {
+  color: hsl(var(--gold));
+}
+
+/* Background Gold */
+.bg-gold {
+  background-color: hsl(var(--gold));
+}
+
+/* Emerald Classes */
+.text-emerald-islamic {
+  color: hsl(var(--emerald));
+}
+
+.bg-emerald-islamic {
+  background-color: hsl(var(--emerald));
+}
+
+/* Smooth Scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Premium Typography */
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Decorative Line */
+.ornament-line {
+  @apply relative;
+}
+
+.ornament-line::before,
+.ornament-line::after {
+  content: '';
+  @apply absolute top-1/2 w-12 h-px bg-border;
+}
+
+.ornament-line::before {
+  @apply right-full mr-4;
+}
+
+.ornament-line::after {
+  @apply left-full ml-4;
+}
+
+/* Animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+/* Stagger Animation */
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+.stagger-4 { animation-delay: 0.4s; }
